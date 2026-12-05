@@ -15,10 +15,18 @@ jobs:
           token: ${{ secrets.GH_TOKEN }}
           user: Veerajrao
           template: classic
-          base: header, activity, community, repositories, metadata
+          base: header, activity, repositories
           config_timezone: Asia/Kolkata
+          config_twemoji: yes
+          config_padding: 6%
           plugin_isocalendar: yes
           plugin_isocalendar_duration: half-year
           plugin_languages: yes
-          config_twemoji: yes
+          plugin_languages_analysis_timeout: 15
+          plugin_habits: yes
+          plugin_habits_from: 100
+          plugin_habits_facts: yes
+          plugin_habits_charts: yes
+          plugin_achievements: yes
+          plugin_achievements_threshold: C
           filename: github-metrics.svg
