@@ -13,22 +13,96 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate Streak Stats SVG
+      - name: Generate Exact TokyoNight Streak SVG
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          USER: Veerajrao
         run: |
-          docker run --rm \
-            -e TOKEN="${{ secrets.GH_TOKEN }}" \
-            -e PORT=8080 \
-            -p 8080:8080 \
-            -d --name streak-container \
-            ghcr.io/denvercoder1/github-readme-streak-stats:latest
-          sleep 5
-          curl -s "http://localhost:8080/?user=Veerajrao&theme=tokyonight&hide_border=true" -o github-streak.svg
-          docker stop streak-container
+          python3 - << 'EOF'
+          import os, json, urllib.request
+          from datetime import datetime, timedelta, timezone
 
-      - name: Commit updated SVG
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add github-streak.svg
-          git diff --quiet && git diff --staged --quiet || git commit -m "Update GitHub streak stats"
-          git push
+          token = os.environ["GH_TOKEN"]
+          user = os.environ["USER"]
+
+          # Fetch full contribution calendar via GitHub GraphQL API (includes private repos)
+          query = """
+          query($login: String!) {
+            user(login: $login) {
+              createdAt
+              contributionsCollection {
+                contributionCalendar {
+                  totalContributions
+                  weeks {
+                    contributionDays {
+                      date
+                      contributionCount
+                    }
+                  }
+                }
+              }
+            }
+          }
+          """
+          req = urllib.request.Request(
+              "https://api.github.com/graphql",
+              data=json.dumps({"query": query, "variables": {"login": user}}).encode(),
+              headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
+          )
+          with urllib.request.urlopen(req) as resp:
+              data = json.loads(resp.read().decode())["data"]["user"]
+
+          cal = data["contributionsCollection"]["contributionCalendar"]
+          days = []
+          for w in cal["weeks"]:
+              for d in w["contributionDays"]:
+                  days.append((d["date"], d["contributionCount"]))
+          days.sort()
+
+          total_contrib = sum(c for _, c in days)
+          first_date_str = next((dt for dt, c in days if c > 0), days[0][0])
+
+          # Calculate Longest Streak & Current Streak (IST timezone)
+          ist = timezone(timedelta(hours=5, minutes=30))
+          today_str = datetime.now(ist).strftime("%Y-%m-%d")
+          yesterday_str = (datetime.now(ist) - timedelta(days=1)).strftime("%Y-%m-%d")
+
+          longest_streak = 0
+          longest_start = longest_end = ""
+          curr = 0
+          c_start = ""
+
+          for dt, count in days:
+              if dt > today_str:
+                  continue
+              if count > 0:
+                  if curr == 0:
+                      c_start = dt
+                  curr += 1
+                  if curr >= longest_streak:
+                      longest_streak = curr
+                      longest_start = c_start
+                      longest_end = dt
+              else:
+                  curr = 0
+
+          # Current streak check (active if contributed today or yesterday)
+          day_map = dict(days)
+          active_date = today_str if day_map.get(today_str, 0) > 0 else (yesterday_str if day_map.get(yesterday_str, 0) > 0 else None)
+          current_streak = 0
+          curr_start = curr_end = active_date or today_str
+
+          if active_date:
+              d_cursor = datetime.strptime(active_date, "%Y-%m-%d")
+              while True:
+                  ds = d_cursor.strftime("%Y-%m-%d")
+                  if day_map.get(ds, 0) > 0:
+                      current_streak += 1
+                      curr_start = ds
+                      d_cursor -= timedelta(days=1)
+                  else:
+                      break
+
+          def fmt(d_str):
+              dt = datetime.strptime(d_str, "%Y-%m-%d")
+              return dt.strftime("%b %-d, %Y")
