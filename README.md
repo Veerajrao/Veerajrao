@@ -79,7 +79,7 @@ A food redistribution platform designed to reduce food waste and connect donors 
 
 ![Top Languages](https://github-readme-stats.vercel.app/api/top-langs/?username=Veerajrao&layout=compact&theme=tokyonight&hide_border=true)
 
-![Veeraj's Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=Veerajrao&theme=tokyo-night&hide_border=true)
+![Veeraj's GitHub Metrics](./github-metrics.svg)
 
 ---
 
