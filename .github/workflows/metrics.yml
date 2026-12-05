@@ -25,7 +25,6 @@ jobs:
           token = os.environ["GH_TOKEN"]
           user = os.environ["USER"]
 
-          # Fetch full contribution calendar via GitHub GraphQL API (includes private repos)
           query = """
           query($login: String!) {
             user(login: $login) {
@@ -62,7 +61,6 @@ jobs:
           total_contrib = sum(c for _, c in days)
           first_date_str = next((dt for dt, c in days if c > 0), days[0][0])
 
-          # Calculate Longest Streak & Current Streak (IST timezone)
           ist = timezone(timedelta(hours=5, minutes=30))
           today_str = datetime.now(ist).strftime("%Y-%m-%d")
           yesterday_str = (datetime.now(ist) - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -86,7 +84,6 @@ jobs:
               else:
                   curr = 0
 
-          # Current streak check (active if contributed today or yesterday)
           day_map = dict(days)
           active_date = today_str if day_map.get(today_str, 0) > 0 else (yesterday_str if day_map.get(yesterday_str, 0) > 0 else None)
           current_streak = 0
@@ -105,4 +102,38 @@ jobs:
 
           def fmt(d_str):
               dt = datetime.strptime(d_str, "%Y-%m-%d")
-              return dt.strftime("%b %-d, %Y")
+              return dt.strftime("%b %-d, %Y") if dt.year != datetime.now(ist).year else dt.strftime("%b %-d")
+
+          total_range = f"{fmt(first_date_str)} - Present"
+          curr_range = fmt(curr_start) if current_streak <= 1 else f"{fmt(curr_start)} - {fmt(curr_end)}"
+          long_range = fmt(longest_start) if longest_streak <= 1 else f"{fmt(longest_start)} - {fmt(longest_end)}"
+
+          svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195" fill="none">
+            <rect width="495" height="195" rx="4.5" fill="#1A1B27"/>
+            <line x1="165" y1="28" x2="165" y2="170" stroke="#A9B1D6" stroke-width="1" stroke-opacity="0.4"/>
+            <line x1="330" y1="28" x2="330" y2="170" stroke="#A9B1D6" stroke-width="1" stroke-opacity="0.4"/>
+            <text x="82.5" y="75" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">{total_contrib}</text>
+            <text x="82.5" y="110" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Total Contributions</text>
+            <text x="82.5" y="138" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">{total_range}</text>
+            <circle cx="247.5" cy="71" r="40" stroke="#70A5FD" stroke-width="5" stroke-dasharray="220 35" stroke-dashoffset="-25" stroke-linecap="round"/>
+            <path d="M247.5 18 C247.5 18 255 26 255 32 C255 36.5 251.6 40 247.5 40 C243.4 40 240 36.5 240 32 C240 29.5 241.5 27 242.5 26 C242.5 28.5 244 29.5 245 29.5 C244 26 247.5 18 247.5 18 Z" fill="#70A5FD"/>
+            <text x="247.5" y="81" fill="#BF91F3" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">{current_streak}</text>
+            <text x="247.5" y="135" fill="#BF91F3" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Current Streak</text>
+            <text x="247.5" y="160" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">{curr_range}</text>
+            <text x="412.5" y="75" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">{longest_streak}</text>
+            <text x="412.5" y="110" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Longest Streak</text>
+            <text x="412.5" y="138" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">{long_range}</text>
+          </svg>'''
+
+          with open("github-streak.svg", "w") as f:
+              f.write(svg)
+          print(f"Generated streak card: Total={total_contrib}, Current={current_streak}, Longest={longest_streak}")
+          EOF
+
+      - name: Commit updated SVG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add github-streak.svg
+          git commit -m "Update GitHub streak stats" || exit 0
+          git push origin main
