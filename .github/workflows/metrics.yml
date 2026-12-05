@@ -1,32 +1,32 @@
-name: GitHub Metrics
+name: GitHub Streak Stats
 on:
   schedule:
-    - cron: "0 */12 * * *"
-  workflow_dispatch:
+    - cron: "0 */12 * * *" # Updates every 12 hours
+  workflow_dispatch:       # Allows manual run anytime
 
 jobs:
-  github-metrics:
+  streak-stats:
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: lowlighter/metrics@latest
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Streak Stats SVG
+        uses: DenverCoder1/github-readme-streak-stats@main
+        env:
+          TOKEN: ${{ secrets.GH_TOKEN }}
         with:
-          token: ${{ secrets.GH_TOKEN }}
           user: Veerajrao
-          template: classic
-          base: header, activity, repositories
-          config_timezone: Asia/Kolkata
-          config_twemoji: yes
-          config_padding: 6%
-          plugin_isocalendar: yes
-          plugin_isocalendar_duration: half-year
-          plugin_languages: yes
-          plugin_languages_analysis_timeout: 15
-          plugin_habits: yes
-          plugin_habits_from: 100
-          plugin_habits_facts: yes
-          plugin_habits_charts: yes
-          plugin_achievements: yes
-          plugin_achievements_threshold: C
-          filename: github-metrics.svg
+          theme: tokyonight
+          hide_border: "true"
+          output: github-streak.svg
+
+      - name: Commit updated SVG
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add github-streak.svg
+          git diff --quiet && git diff --staged --quiet || git commit -m "Update GitHub streak stats"
+          git push
