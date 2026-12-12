@@ -2,15 +2,15 @@
   <rect width="495" height="195" rx="4.5" fill="#1A1B27"/>
   <line x1="165" y1="28" x2="165" y2="170" stroke="#A9B1D6" stroke-width="1" stroke-opacity="0.4"/>
   <line x1="330" y1="28" x2="330" y2="170" stroke="#A9B1D6" stroke-width="1" stroke-opacity="0.4"/>
-  <text x="82.5" y="75" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">219</text>
+  <text x="82.5" y="75" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">230</text>
   <text x="82.5" y="110" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Total Contributions</text>
   <text x="82.5" y="138" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">Dec 16, 2025 - Present</text>
   <circle cx="247.5" cy="71" r="40" stroke="#70A5FD" stroke-width="5" stroke-dasharray="220 35" stroke-dashoffset="-25" stroke-linecap="round"/>
   <path d="M247.5 18 C247.5 18 255 26 255 32 C255 36.5 251.6 40 247.5 40 C243.4 40 240 36.5 240 32 C240 29.5 241.5 27 242.5 26 C242.5 28.5 244 29.5 245 29.5 C244 26 247.5 18 247.5 18 Z" fill="#70A5FD"/>
-  <text x="247.5" y="81" fill="#BF91F3" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">9</text>
+  <text x="247.5" y="81" fill="#BF91F3" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">10</text>
   <text x="247.5" y="135" fill="#BF91F3" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="700" text-anchor="middle">Current Streak</text>
-  <text x="247.5" y="160" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">Dec 2 - Dec 10</text>
-  <text x="412.5" y="75" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">9</text>
+  <text x="247.5" y="160" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">Dec 2 - Dec 11</text>
+  <text x="412.5" y="75" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="28" font-weight="700" text-anchor="middle">10</text>
   <text x="412.5" y="110" fill="#70A5FD" font-family="Segoe UI, Ubuntu, sans-serif" font-size="14" font-weight="600" text-anchor="middle">Longest Streak</text>
-  <text x="412.5" y="138" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">Dec 2 - Dec 10</text>
+  <text x="412.5" y="138" fill="#38BC9C" font-family="Segoe UI, Ubuntu, sans-serif" font-size="12" text-anchor="middle">Dec 2 - Dec 11</text>
 </svg>
